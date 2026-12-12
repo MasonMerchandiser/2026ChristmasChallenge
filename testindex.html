@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Mason's Christmas Present Hunt</title>
+
+    <style>
+        /* =========================
+           GENERAL PAGE DESIGN
+        ========================= */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: radial-gradient(
+                ellipse at top,
+                #20543b,
+                #081c14
+            );
+            color: white;
+            min-height: 100vh;
+        }
+
+        .banner {
+            background: #a51d2d;
+            padding: 12px;
+            text-align: center;
+            letter-spacing: 3px;
+            font-size: 13px;
+        }
+
+        header {
+            text-align: center;
+            padding: 45px 20px 25px;
+        }
+
+        h1 {
+            color: #f5d58a;
+            font-size: clamp(32px, 5vw, 55px);
+            margin-bottom: 15px;
+        }
+
+        h2 {
+            color: #d0e2d5;
+            text-align: center;
+			padding-top: 20px;
+			padding-botton:20px;
+        }
+		summary {
+			padding-top: 18px;
+		}
+
+        .subtitle {
+            font-size: 20px;
+        }
+
+        .description {
+            color: #d0e2d5;
+            line-height: 1.6;
+        }
+
+        /* =========================
+           PRIZE STATISTICS
+        ========================= */
+
+        .stats {
+            max-width: 850px;
+            margin: 20px auto;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid #607e65;
+            border-radius: 15px;
+        }
+
+        .stats-row {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+        }
+
+        .stat-number {
+            color: #f5d58a;
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .progress-container {
+            background: #34483d;
+            border-radius: 20px;
+            height: 12px;
+            overflow: hidden;
+        }
+
+        #progress-bar {
+            width: 0%;
+            height: 100%;
+            background: #f5d58a;
+            transition: width 0.5s;
+        }
+
+        /* =========================
+           PRESENT CARDS
+        ========================= */
+
+        .treasure-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(230px, 1fr));
+            gap: 20px;
+            max-width: 1150px;
+            margin: auto;
+            padding: 25px;
+        }
+
+        .treasure-card {
+            background: linear-gradient(
+                145deg, #922b35, #54151e
+            );
+            border: 1px solid #c8aa65;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        .treasure-card:nth-child(even) {
+            background: linear-gradient(
+                145deg, #24563c, #143423
+            );
+        }
+
+        .treasure-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 0 20px #d4af3750;
+        }
+
+        .treasure-card.unlocked {
+            border: 2px solid #8cdd94;
+        }
+
+        .gift-icon {
+            font-size: 55px;
+        }
+
+        .treasure-number {
+            color: #f5d58a;
+            font-size: 12px;
+            letter-spacing: 2px;
+        }
+
+        button {
+            background: #f5d58a;
+            color: #302414;
+            border: none;
+            padding: 13px 20px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #ffe8b3;
+        }
+
+        .treasure-card button {
+            width: 100%;
+        }
+
+        /* =========================
+           QUESTION POPUP
+        ========================= */
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 100;
+        }
+
+        .modal-content {
+            background: #173b2a;
+            border: 2px solid #f5d58a;
+            border-radius: 20px;
+            padding: 30px;
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .close {
+            position: absolute;
+            right: 15px;
+            top: 10px;
+            background: transparent;
+            color: white;
+            font-size: 25px;
+            padding: 5px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border-radius: 8px;
+            border: 1px solid #aaa;
+            font-size: 16px;
+            margin: 15px 0;
+        }
+
+        .reward {
+            background: #10271c;
+            border: 1px dashed #f5d58a;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            overflow-wrap: anywhere;
+        }
+
+        .reward h3 {
+            color: #f5d58a;
+        }
+
+        #feedback {
+            margin-top: 15px;
+        }
+
+        /* =========================
+           FALLING SNOW
+        ========================= */
+
+        .snowflake {
+            position: fixed;
+            top: -30px;
+            color: white;
+            pointer-events: none;
+            animation: snowfall linear infinite;
+            z-index: 1;
+        }
+
+        @keyframes snowfall {
+            from {
+                transform: translateY(-30px);
+            }
+            to {
+                transform: translateY(110vh);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .snowflake {
+                display: none;
+            }
+
+            * {
+                transition: none !important;
+            }
+        }
+
+        footer {
+            text-align: center;
+            color: #b7cdbd;
+            padding: 35px 15px;
+        }
+
+        .treasure-card.premium { border: 2px solid #e9c66b; }
+        .treasure-card.grand { background: linear-gradient(145deg, #72521c, #35240e); border: 2px solid #ffd700; box-shadow: 0 0 18px #d4af3760; }
+        .prize-tier { color: #f5d58a; font-weight: bold; }
+        .grand-rule { max-width: 850px; margin: 20px auto; padding: 18px; text-align: center; border: 1px solid #d4af37; border-radius: 12px; color: #f5d58a; background: #302719; }
+    </style>
+<style>
+        .hunt-dates {
+            max-width: 40rem;
+            margin: 18px auto;
+            padding: 12px 16px;
+            border: 1px solid #dfbf72;
+            border-radius: 14px;
+            background: #103d31;
+            color: #fffaf0;
+            line-height: 1.6;
+        }
+        .hunt-dates strong { color: #ffdf93; font-size: 1.1rem; }
+            /* Shared widths and responsive layout */
+        body { overflow-x:clip; }
+        header, .stats, .grand-rule, .treasure-grid, footer, body > h2 {
+            width:min(100% - 32px, 1020px);
+            max-width:none;
+            margin-inline:auto;
+        }
+        header { padding:clamp(38px,5vw,56px) 0 0; }
+        h1, h2, h3, .description, .subtitle { text-wrap:balance; }
+        h1 { margin:0; line-height:1.1; letter-spacing:-.025em; }
+        .subtitle { margin:18px 0; line-height:1.45; }
+        .description { margin:20px auto clamp(26px,3vw,36px); line-height:1.8; }
+        .hunt-dates { margin:0; max-width:none; padding:20px 16px; line-height:1.75; }
+        .hunt-dates strong { letter-spacing:.03em; display:inline-block; margin-bottom:6px; }
+        .stats { margin-block:clamp(20px,2.5vw,28px); padding:26px 30px; }
+        .stats-row { display:grid; grid-template-columns:repeat(3,1fr); }
+        .stats-row > div + div { border-left:1px solid #ffffff38; }
+        .stats-row p { margin:9px 0 0; font-size:15px; }
+        .stat-number { font-size:clamp(20px,4.8vw,30px); }
+        #progress-text { margin:24px 0 10px; font-size:14px; }
+        .progress-container { height:9px; background:#081c14; }
+        .grand-rule { margin-block:0; padding:21px 18px; line-height:1.55; }
+        .grand-rule p { margin:9px 0 0; color:#fff4da; }
+        body > h2 { margin-block:clamp(36px,5vw,54px) 28px; padding:0; }
+        .treasure-grid { padding:0; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(20px,2.4vw,28px); }
+        .treasure-card { display:flex; flex-direction:column; padding:28px 24px; }
+        .treasure-card p { margin:0; }
+        .treasure-card .treasure-number { margin:16px 0 10px; }
+        .treasure-card h3 { margin:0 0 21px; line-height:1.3; font-size:21px; }
+        .treasure-card .prize-tier { margin:auto 0 8px; }
+        .treasure-card button { margin-top:24px; }
+        .modal-content h2 { padding:0; margin:12px 0; }
+        #question, .reward { line-height:1.55; overflow-wrap:anywhere; }
+        .close:hover { color:#302414; }
+        footer { padding:48px 0; line-height:1.55; }
+        footer .subtitle { color:#f5d58a; font-weight:bold; }
+        footer section { margin:24px auto; border-block:1px solid #dfbf7266; padding:26px 0; }
+        footer section h2 { padding:0; margin:0; font-size:20px; }
+        footer ul { width:fit-content; max-width:100%; margin:12px auto; padding-left:24px; text-align:left; }
+        footer li { margin:12px 0; }
+        footer li::marker { color:#f5d58a; }
+        footer section p { margin:10px 0 0; }
+        details { font-size:13px; }
+        summary { cursor:pointer; }
+        details p { text-align:left; }
+        footer button { background:transparent; border:1px solid #dfbf7299; color:#ffdf93; }
+        footer button:hover { color:#302414; }
+        @media(max-width:760px) {
+            .treasure-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+            .treasure-card.grand { grid-column:1/-1; }
+            .treasure-card { padding:22px 16px; }
+            .stats { padding:22px 10px; }
+            .stats-row p { font-size:13px; padding:0 4px; }
+            .banner { letter-spacing:1px; font-size:12px; }
+            .subtitle { font-size:18px; }
+            .hunt-dates time { display:block; font-weight:bold; }
+            .hunt-dates br:last-of-type { display:none; }
+            .modal-content { padding:24px 16px; }
+        }
+        @media(max-width:520px) {
+            .treasure-grid { grid-template-columns:1fr; }
+            .stats-row { grid-template-columns:1fr 1.2fr 1fr; }
+            .treasure-card .gift-icon { font-size:46px; }
+        }
+    </style>
+<style>
+.treasure-card:hover { transform:none; box-shadow:none; }
+.treasure-card button:disabled { background:#f5d58a24; color:#ffedc3; border:1px solid #f5d58a77; cursor:not-allowed; opacity:1; }
+</style>
+</head>
+
+<body>
+
+    <div class="banner">
+        ❄ THE 2026 CHRISTMAS CHALLENGE ❄
+    </div>
+
+    <header>
+        <h1> Mason's Christmas Present Hunt </h1>
+
+        <p class="subtitle">
+            15 Hidden Presents. 15 Challenges.
+            $300 in Prizes.
+        </p>
+        <p class="description">
+            Santa (Mason) has hidden some extra presents this year!
+            <br>
+            Unwrap the presents, solve the questions,
+            and claim your Christmas rewards.
+            <br>
+			Text Mason a screenshot of the gift card number and recieve the access code!
+        </p>
+		
+		        <div class="hunt-dates">
+            <strong>Present Hunt Timeframe</strong><br>
+            The hunt starts on Christmas Eve, <time datetime="2026-12-24T17:00">December 24, 2026, at 5:00 PM</time><br>
+            and ends on New Year’s Day, <time datetime="2027-01-01T17:00">January 1, 2027, at 5:00 PM</time>.
+        </div>
+		
+    </header>
+
+    <section class="stats">
+
+        <div class="stats-row">
+
+            <div>
+                <div class="stat-number">15</div>
+                <p>Hidden Presents</p>
+            </div>
+
+            <div>
+                <div class="stat-number">$15–$50</div>
+                <p>Per Present</p>
+            </div>
+
+            <div>
+                <div class="stat-number">$300</div>
+                <p>Total Prizes</p>
+            </div>
+
+        </div>
+
+        <p id="progress-text">
+            Presents unwrapped: 0 / 15
+        </p>
+
+        <div class="progress-container">
+            <div id="progress-bar"></div>
+        </div>
+
+    </section>
+
+    <h2>🔒 Presents open Christmas Eve at 5:00 PM</h2>
+
+    <div class="treasure-grid" id="treasure-grid">
+                <div class="treasure-card">
+            <div class="gift-icon">🎁</div>
+            <p class="treasure-number">PRESENT #1</p>
+            <h3>Mason&#39;s Big Gift</h3>
+            <p class="prize-tier">Mystery Reward</p>
+            <p>$15 Gift Card</p>
+            <button type="button" disabled>🔒 Unwrap Present</button>
+        </div>
+        <div class="treasure-card">
+            <div class="gift-icon">🎅</div>
+            <p class="treasure-number">PRESENT #2</p>
+            <h3>Santa&#39;s Secret</h3>
+            <p class="prize-tier">Mystery Reward</p>
+            <p>$15 Gift Card</p>
+            <button type="button" disabled>🔒 Unwrap Present</button>
+        </div>
+        <div class="treasure-card">
+            <div class="gift-icon">⛄</div>
+            <p class="treasure-number">PRESENT #3</p>
+            <h3>Animal Gatherings</h3>
+            <p class="prize-tier">Mystery Reward</p>
+            <p>$15 Gift Card</p>
+            <button type="button" disabled>🔒 Unwrap Present</button>
+        </div>
+        <div class="treasure-card">
+            <div class="gift-icon">❄️</div>
+            <p class="treasure-number">PRESENT #4</p>
+            <h3>The Winter Mystery</h3>
+            <p class="prize-tier">Mystery Reward</p>
+            <p>$15 Gift Card</p>
+            <button type="button" disabled>🔒 Unwrap Present</button>
+        </div>
+        <div class="treasure-card">
+            <div class="gift-icon">🎄</div>
+            <p class="treasure-number">PRESENT #5</p>
+            <h3>The Grinch&#39;s Challenge</h3>
+            <p class="prize-tier">Mystery Reward</p>
+            <p>$15 Gift Card</p>
+            <button type="button" disabled>🔒 Unwrap Present</button>
+        </div>
+        <div class="treasure-card">
+            <div class="gift-icon">🎲</div>
+            <p class="treasure-number">PRESENT #6</p>
+            <h3>Roll the Dice</h3>
+            <p class="prize-tier">Mystery Reward</p>
+            <p>$15 Gift Card</p>
+            <button type="button" disabled>🔒 Unwrap Present</button>
+        </div>
+        <div class="treasure-card">
+            <div class="gift-icon">🎬</div>
+            <p class="treasure-number">PRESENT #7</p>
+            <h3>Winter Motion Picture</h3>
+            <p class="prize-tier">Mystery Reward</p>
+            <p>$15 Gift Card</p>
+            <button type="button" disabled>🔒 Unwrap Present</button>
+        </div>
+        <div class="treasure-card">
+            <div class="gift-icon">🔔</div>
+            <p class="treasure-number">PRESENT #8</p>
+            <h3>Ringing of the Bells</h3>
+            <p class="prize-tier">Mystery Reward</p>
+            <p>$15 Gift Card</p>
+            <button type="button" disabled>🔒 Unwrap Present</button>
+        </div>
+        <div class="treasure-card">
+            <div class="gift-icon">💎</div>
+            <p class="treasure-number">PRESENT #9</p>
+            <h3>Hidden Gems</h3>
+            <p class="prize-tier">Mystery Reward</p>
+            <p>$15 Gift Card</p>
+            <button type="button" disabled>🔒 Unwrap Present</button>
+        </div>
+        <div class="treasure-card">
+            <div class="gift-icon">🛷</div>
+            <p class="treasure-number">PRESENT #10</p>
+            <h3>The Final Ride</h3>
+            <p class="prize-tier">Mystery Reward</p>
+            <p>$15 Gift Card</p>
+            <button type="button" disabled>🔒 Unwrap Present</button>
+        </div>
+        <div class="treasure-card premium">
+            <div class="gift-icon">☕</div>
+            <p class="treasure-number">PRESENT #11</p>
+            <h3>The Cozy Drink</h3>
+            <p class="prize-tier">🌟 Premium Present</p>
+            <p>$25 Gift Card</p>
+            <button type="button" disabled>🔒 Unwrap Present</button>
+        </div>
+        <div class="treasure-card premium">
+            <div class="gift-icon">🍬</div>
+            <p class="treasure-number">PRESENT #12</p>
+            <h3>Candy Cane Conundrum</h3>
+            <p class="prize-tier">🌟 Premium Present</p>
+            <p>$25 Gift Card</p>
+            <button type="button" disabled>🔒 Unwrap Present</button>
+        </div>
+        <div class="treasure-card premium">
+            <div class="gift-icon">✈️</div>
+            <p class="treasure-number">PRESENT #13</p>
+            <h3>Mystery Destination</h3>
+            <p class="prize-tier">🌟 Premium Present</p>
+            <p>$25 Gift Card</p>
+            <button type="button" disabled>🔒 Unwrap Present</button>
+        </div>
+        <div class="treasure-card premium">
+            <div class="gift-icon">✨</div>
+            <p class="treasure-number">PRESENT #14</p>
+            <h3>The Spirit of Christmas</h3>
+            <p class="prize-tier">🌟 Premium Present</p>
+            <p>$25 Gift Card</p>
+            <button type="button" disabled>🔒 Unwrap Present</button>
+        </div>
+        <div class="treasure-card grand">
+            <div class="gift-icon">👑</div>
+            <p class="treasure-number">PRESENT #15</p>
+            <h3>Mason’s Grand Prize</h3>
+            <p class="prize-tier">👑 Grand Prize</p>
+            <p>$50 Gift Card</p>
+            <button type="button" disabled>🔒 Unwrap Present</button>
+        </div>
+    </div>
+
+    <footer>
+
+ <div class="grand-rule">
+        <strong>👑 $50 Grand Prize — Special Rule</strong>
+        <p>To claim the grand prize, you must visit Mason and collect your gift card in person!</p>
+    </div>
+
+<h2>Rules and Terms</h2><ul>
+
+<li>First come first serve basis. Who ever has proof of getting the answer first wins</li>
+<li>Must take a screenshot and send to Mason or be in the room with him when you win</li>
+<li>Any form of cheating will be considered foreitting the competition! </li>
+<li>Santa (Mason) is always watching, so don't make the naughty list this year!</li>
+</ul>
+
+
+<details><summary>Copyright &amp; license</summary><h6>Copyright 2026 @MasonMerchandiser - Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the “Software”), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. - THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</h6></details>
+
+    </footer>
+<script>
+for (let i = 0; i < 40; i++) {
+
+            const snowflake = document.createElement("div");
+
+            snowflake.className = "snowflake";
+            snowflake.textContent = "❄";
+            snowflake.setAttribute("aria-hidden", "true");
+
+            snowflake.style.left =
+                Math.random() * 100 + "vw";
+
+            snowflake.style.fontSize =
+                Math.random() * 12 + 8 + "px";
+
+            snowflake.style.animationDuration =
+                Math.random() * 8 + 5 + "s";
+
+            snowflake.style.animationDelay =
+                Math.random() * -15 + "s";
+
+            snowflake.style.opacity =
+                Math.random() * 0.6 + 0.2;
+
+            document.body.appendChild(snowflake);
+
+        }
+</script></body></html>
